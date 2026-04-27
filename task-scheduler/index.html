@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Scheduler – Priority & Time Management</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/header.css" />
+  <link rel="stylesheet" href="css/plan-card.css" />
+  <link rel="stylesheet" href="css/matrix.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/notifications.css" />
+</head>
+
+<body>
+
+  <!-- ── HEADER ── -->
+  <header>
+    <div class="logo-area">
+      <div class="logo-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" />
+          <rect x="14" y="3" width="7" height="7" />
+          <rect x="3" y="14" width="7" height="7" />
+          <rect x="14" y="14" width="7" height="7" />
+        </svg>
+      </div>
+      <div class="logo-text">
+        <h1>Task Scheduler</h1>
+        <p>Priority &amp; Time Management</p>
+      </div>
+    </div>
+
+    <!-- Header right: bell + complete button -->
+    <div class="header-right">
+      <button class="btn-complete" onclick="completeTop()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        Complete Top Task
+      </button>
+
+    </div>
+  </header>
+
+  <!-- ── IN-APP ALERT POPUP (no browser permission needed) ── -->
+  <div class="inapp-alert" id="inappAlert" style="display:none">
+    <div class="inapp-alert-icon">⏰</div>
+    <div class="inapp-alert-body">
+      <div class="inapp-alert-title" id="inappAlertTitle">Task Reminder</div>
+      <div class="inapp-alert-msg" id="inappAlertMsg"></div>
+    </div>
+    <button class="inapp-alert-close" onclick="NotifCenter.closeAlert()">✕</button>
+  </div>
+
+  <!-- ── MAIN ── -->
+  <main>
+
+    <!-- PLAN TASK CARD -->
+    <div class="plan-card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polygon
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+          Plan Task
+        </div>
+        <div class="alerts-area">
+          <span class="alerts-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              <line x1="1" y1="1" x2="23" y2="23" />
+            </svg>
+            Alerts
+          </span>
+          <div class="select-wrap">
+            <select id="alertTime">
+              <option>5m prior</option>
+              <option>10m prior</option>
+              <option>15m prior</option>
+              <option>30m prior</option>
+              <option>1h prior</option>
+            </select>
+          </div>
+          <button class="btn-enable" id="enableBtn" onclick="toggleAlerts()">Enable</button>
+        </div>
+      </div>
+
+      <!-- Task Name -->
+      <label class="field-label">What needs to be done?</label>
+      <input type="text" class="task-input" id="taskName" placeholder="Task identification..." maxlength="100" />
+
+      <!-- Date / Time / Importance -->
+      <div class="fields-row">
+        <div class="field-group">
+          <label class="field-label">Due Date</label>
+          <div class="input-box">
+            <input type="date" id="dueDate" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Due Time</label>
+          <div class="input-box">
+            <input type="time" id="dueTime" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label importance-label">
+            <span>Importance</span>
+            <span id="impVal" class="imp-val">5/10</span>
+          </label>
+          <div class="importance-box">
+            <input type="range" id="importance" min="1" max="10" value="5" oninput="updateImp(this.value)" />
+            <button class="btn-plus" onclick="addImp()">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Algorithm Row -->
+      <div class="algo-footer">
+        <div class="algo-row">
+          <span class="algo-label">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg>
+            Priority Algorithm Active:
+          </span>
+          <span class="algo-badge" id="algoBadge">Impact 5 + Deadline Urgency = Calculated Rank</span>
+        </div>
+        <button class="btn-add-task" onclick="addTask()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          Add Task
+        </button>
+      </div>
+    </div>
+
+    <!-- ACTIVE MATRIX -->
+    <div class="matrix-section">
+      <div class="matrix-header">
+        <div class="matrix-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          Active Matrix
+        </div>
+        <span class="nodes-count" id="nodesCount">0 Nodes</span>
+      </div>
+      <hr class="matrix-divider" />
+      <div class="task-list" id="taskList">
+        <div class="empty-state" id="emptyState">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="3" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+          </svg>
+          No tasks scheduled. Add your first task above.
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- SCRIPTS — notif.js must come before alerts.js -->
+  <script src="js/storage.js"></script>
+  <script src="js/algorithm.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/notif.js"></script>
+  <script src="js/alerts.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+
+</html>
